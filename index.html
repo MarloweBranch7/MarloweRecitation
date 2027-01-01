@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Recitation" />
+  <title>Recitation</title>
+  <meta name="theme-color" content="#f5f0e8" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <style>
+    @font-face { font-family: 'EB Garamond'; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/eb-garamond-latin-400-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'EB Garamond'; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/eb-garamond-latin-500-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'EB Garamond'; font-weight: 400; font-style: italic; font-display: swap; src: url(fonts/eb-garamond-latin-400-italic.woff2) format('woff2'); }
+    @font-face { font-family: 'Cormorant Garamond'; font-weight: 300; font-style: normal; font-display: swap; src: url(fonts/cormorant-garamond-latin-300-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'Cormorant Garamond'; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/cormorant-garamond-latin-400-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'Cormorant Garamond'; font-weight: 400; font-style: italic; font-display: swap; src: url(fonts/cormorant-garamond-latin-400-italic.woff2) format('woff2'); }
+    @font-face { font-family: 'Courier Prime'; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/courier-prime-latin-400-normal.woff2) format('woff2'); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f5f0e8; font-family: 'EB Garamond', Georgia, serif; color: #2a1f14; min-height: 100vh; }
+    .app { background: #f5f0e8; background-image: radial-gradient(ellipse at 15% 10%, rgba(180,160,120,0.15) 0%, transparent 50%), radial-gradient(ellipse at 85% 90%, rgba(140,120,90,0.12) 0%, transparent 50%); min-height: 100vh; padding-bottom: 60px; }
+    .header { text-align: center; padding: 44px 24px 28px; border-bottom: 1px solid rgba(120,90,60,0.2); position: relative; }
+    .header::after { content: ''; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%); width: 120px; height: 2px; background: linear-gradient(90deg, transparent, #8b6a3e, transparent); }
+    .app-label { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 12px; letter-spacing: 0.18em; color: #9a7850; text-transform: uppercase; margin-bottom: 10px; }
+    .app-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 300; letter-spacing: 0.06em; color: #1a120a; }
+    .library-bar { max-width: 720px; margin: 28px auto 0; padding: 0 20px; }
+    .library-row { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .poem-selector { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    .poem-chip { display: flex; align-items: stretch; border: 1px solid rgba(120,90,60,0.3); border-radius: 3px; overflow: hidden; }
+    .poem-chip.active { border-color: #2a1f14; }
+    .chip-btn { display: flex; flex-direction: column; align-items: flex-start; padding: 7px 12px; background: transparent; border: none; cursor: pointer; font-family: 'EB Garamond', serif; gap: 1px; -webkit-tap-highlight-color: transparent; }
+    .poem-chip.active .chip-btn { background: #2a1f14; }
+    .chip-title { font-size: 0.88rem; font-weight: 500; color: #2a1f14; letter-spacing: 0.02em; line-height: 1.2; }
+    .poem-chip.active .chip-title { color: #f0e8d5; }
+    .chip-author { font-size: 0.72rem; font-style: italic; color: #8a6a40; line-height: 1.2; }
+    .poem-chip.active .chip-author { color: #c4a46e; }
+    .chip-delete { background: transparent; border: none; border-left: 1px solid rgba(120,90,60,0.2); color: #b08060; font-size: 1.1rem; cursor: pointer; padding: 0 10px; font-family: sans-serif; line-height: 1; -webkit-tap-highlight-color: transparent; }
+    .toolbar { display: flex; gap: 8px; align-self: flex-start; flex-wrap: wrap; }
+    .btn-new-poem, .btn-tool { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 16px; background: transparent; color: #7a5a30; cursor: pointer; border-radius: 3px; white-space: nowrap; -webkit-tap-highlight-color: transparent; display: inline-block; }
+    .btn-new-poem { border: 1px dashed rgba(120,90,60,0.4); }
+    .btn-tool { border: 1px solid rgba(120,90,60,0.3); }
+    .poem-header { text-align: center; padding: 28px 24px 4px; }
+    .poem-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.3rem, 3vw, 2rem); font-weight: 300; letter-spacing: 0.04em; color: #1a120a; }
+    .poem-subtitle { font-style: italic; font-size: 0.95rem; color: #7a6045; margin-top: 5px; }
+    .mode-bar { display: flex; justify-content: center; gap: 6px; padding: 22px 16px 0; flex-wrap: wrap; }
+    .mode-btn { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; letter-spacing: 0.07em; text-transform: uppercase; padding: 8px 14px; border: 1px solid rgba(120,90,60,0.35); background: transparent; color: #5a4030; cursor: pointer; border-radius: 2px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .mode-btn.active { background: #2a1f14; color: #f0e8d5; border-color: #2a1f14; }
+    .mode-desc { text-align: center; font-style: italic; font-size: 0.88rem; color: #8a7055; padding: 10px 20px 0; }
+    .progress-wrap { max-width: 500px; margin: 18px auto 0; padding: 0 24px; }
+    .progress-bar { height: 2px; background: rgba(120,90,60,0.15); border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #8b6a3e, #c4a46e); transition: width 0.4s ease; border-radius: 2px; }
+    .progress-label { text-align: center; font-size: 0.72rem; letter-spacing: 0.1em; color: #9a8060; margin-top: 5px; text-transform: uppercase; }
+    .streak { text-align: center; font-size: 0.85rem; color: #8b6a3e; margin-top: 3px; font-style: italic; }
+    .main-content { max-width: 680px; margin: 26px auto 0; padding: 0 20px; }
+    .line-display { background: rgba(255,252,245,0.65); border: 1px solid rgba(120,90,60,0.15); border-radius: 3px; padding: 28px 30px; box-shadow: 0 2px 20px rgba(60,40,20,0.06); }
+    .poem-line { font-size: 1.05rem; line-height: 1.9; color: #2a1f14; cursor: pointer; padding: 2px 8px; border-radius: 2px; display: flex; align-items: baseline; gap: 12px; -webkit-tap-highlight-color: transparent; }
+    .poem-line.active-line { background: rgba(139,106,62,0.12); border-left: 2px solid #8b6a3e; padding-left: 10px; }
+    .line-num { font-family: 'Courier Prime', monospace; font-size: 0.68rem; color: #b09070; min-width: 18px; user-select: none; }
+    .challenge-box { min-height: 260px; }
+    .context-prev { font-size: 0.93rem; color: #9a8060; font-style: italic; border-left: 2px solid rgba(120,90,60,0.2); padding-left: 14px; margin-bottom: 22px; line-height: 1.65; }
+    .context-label { font-size: 0.78rem; }
+    .hint-line, .blanked-line { font-size: 1.1rem; font-family: 'Courier Prime', monospace; color: #3a2a18; line-height: 1.7; letter-spacing: 0.04em; margin-bottom: 18px; word-spacing: 0.2em; }
+    .blank-slot { color: #8b6a3e; letter-spacing: 0.12em; }
+    .line-prompt { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: #9a8060; margin-bottom: 22px; }
+    .full-reveal { font-size: 0.93rem; font-style: italic; color: #7a6a50; background: rgba(139,106,62,0.07); border-left: 3px solid #c4a46e; padding: 9px 14px; margin-bottom: 14px; border-radius: 0 2px 2px 0; line-height: 1.6; }
+    .input-area { margin-top: 8px; }
+    .line-input { width: 100%; font-family: 'EB Garamond', serif; font-size: 1.05rem; color: #2a1f14; background: rgba(255,250,240,0.9); border: 1px solid rgba(120,90,60,0.3); border-radius: 2px; padding: 10px 14px; resize: none; outline: none; transition: border-color 0.2s, background 0.2s; line-height: 1.6; -webkit-appearance: none; }
+    .line-input:focus { border-color: #8b6a3e; background: #fffdf8; }
+    .line-input.correct { border-color: #5a8060; background: rgba(90,128,96,0.06); }
+    .line-input.wrong { border-color: #a04040; background: rgba(160,64,64,0.05); }
+    .line-input.revealed { border-color: #8b6a3e; background: rgba(139,106,62,0.05); }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    button { font-family: 'Cormorant Garamond', serif; letter-spacing: 0.06em; cursor: pointer; border-radius: 2px; font-size: 0.9rem; padding: 9px 18px; border: 1px solid; touch-action: manipulation; }
+    .btn-check { background: #2a1f14; color: #f0e8d5; border-color: #2a1f14; }
+    .btn-hint, .btn-reveal { background: transparent; color: #7a5a30; border-color: rgba(120,90,60,0.4); }
+    .nav-line { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(120,90,60,0.12); }
+    .nav-btn { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; letter-spacing: 0.08em; background: transparent; color: #8b6a3e; border: none; cursor: pointer; padding: 6px 2px; text-transform: uppercase; }
+    .nav-btn:disabled { color: #c0a87a; opacity: 0.5; }
+    .nav-counter { font-size: 0.78rem; color: #9a8060; }
+    .completion { text-align: center; padding: 50px 30px; background: rgba(255,252,245,0.7); border: 1px solid rgba(120,90,60,0.2); border-radius: 3px; max-width: 480px; margin: 0 auto; }
+    .completion-glyph { font-size: 2.2rem; margin-bottom: 16px; }
+    .completion h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 300; margin-bottom: 10px; }
+    .completion p { font-style: italic; color: #7a6045; font-size: 0.98rem; line-height: 1.7; margin-bottom: 20px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(20,14,8,0.6); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+    .modal { background: #fdf8f0; border: 1px solid rgba(120,90,60,0.25); border-radius: 4px; padding: 30px 28px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(20,14,8,0.25); -webkit-overflow-scrolling: touch; }
+    .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 300; margin-bottom: 5px; color: #1a120a; }
+    .modal-desc { font-style: italic; color: #8a7055; font-size: 0.88rem; margin-bottom: 20px; }
+    .field-label { display: block; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: #7a6045; margin-bottom: 5px; margin-top: 14px; }
+    .field-input { width: 100%; font-family: 'EB Garamond', serif; font-size: 1rem; color: #2a1f14; background: rgba(255,250,240,0.9); border: 1px solid rgba(120,90,60,0.3); border-radius: 2px; padding: 9px 12px; outline: none; -webkit-appearance: none; }
+    .field-input:focus { border-color: #8b6a3e; }
+    .field-textarea { resize: vertical; line-height: 1.65; }
+    .modal-error { color: #a04040; font-size: 0.85rem; margin-top: 10px; font-style: italic; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    .btn-cancel { background: transparent; color: #7a6045; border-color: rgba(120,90,60,0.3); }
+    .btn-add { background: #2a1f14; color: #f0e8d5; border-color: #2a1f14; }
+    .hidden { display: none !important; }
+    .file-btn { margin-top: 8px; }
+    .modal-note { font-style: italic; color: #8a7055; font-size: 0.88rem; margin-top: 10px; line-height: 1.5; }
+    .modal-note ol { padding-left: 20px; }
+    .modal-note a { color: #7a5a30; }
+    .app { padding: 0 env(safe-area-inset-right) calc(60px + env(safe-area-inset-bottom)) env(safe-area-inset-left); }
+    .header { padding-top: calc(44px + env(safe-area-inset-top)); }
+    @media (max-width: 480px) {
+      .line-display { padding: 20px 16px; }
+      .main-content { padding: 0 14px; }
+      .library-bar { padding: 0 14px; }
+      .modal { padding: 22px 18px; }
+      .mode-btn { font-size: 0.78rem; padding: 7px 10px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="header">
+    <p class="app-label">Verse &middot; Memory &middot; Recitation</p>
+    <h1 class="app-title">Recitation</h1>
+  </div>
+  <div class="library-bar">
+    <div class="library-row">
+      <div class="poem-selector" id="poem-selector"></div>
+      <div class="toolbar">
+        <button class="btn-new-poem" id="btn-open-modal">+ Add Poem</button>
+        <button class="btn-tool" id="btn-export">&#8595; Export</button>
+        <label class="btn-tool" style="cursor:pointer">&#8593; Import<input type="file" id="import-input" accept=".json" style="display:none"></label>
+        <button class="btn-tool" id="btn-sync">&#8645; Sync</button>
+      </div>
+    </div>
+  </div>
+  <div class="poem-header">
+    <h2 class="poem-title" id="poem-title"></h2>
+    <p class="poem-subtitle" id="poem-subtitle"></p>
+  </div>
+  <div class="mode-bar" id="mode-bar"></div>
+  <p class="mode-desc" id="mode-desc"></p>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <p class="progress-label" id="progress-label">0% through passage</p>
+    <p class="streak hidden" id="streak-label"></p>
+  </div>
+  <div class="main-content" id="main-content"></div>
+
+  <div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal">
+    <h2 class="modal-title">Add a Poem</h2>
+    <p class="modal-desc">Paste the whole poem, or choose a Word file. Title and author are filled in when they can be found &mdash; check them before adding.</p>
+    <label class="field-label">Lines *</label>
+    <textarea class="field-input field-textarea" id="f-lines" rows="9" placeholder="My heart aches, and a drowsy numbness pains&#10;My sense, as though of hemlock I had drunk..."></textarea>
+    <label class="btn-tool file-btn">Choose Word file<input type="file" id="docx-input" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none"></label>
+    <label class="field-label">Title *</label>
+    <input class="field-input" id="f-title" placeholder="e.g. Ode to a Nightingale" />
+    <label class="field-label">Section / Subtitle</label>
+    <input class="field-input" id="f-subtitle" placeholder="e.g. First stanza (optional)" />
+    <label class="field-label">Author *</label>
+    <input class="field-input" id="f-author" placeholder="e.g. John Keats" />
+    <p class="modal-error hidden" id="modal-error"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="btn-cancel">Cancel</button>
+      <button class="btn-add" id="btn-add-poem">Add Poem</button>
+    </div>
+  </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="sync-overlay">
+  <div class="modal">
+    <h2 class="modal-title">Sync</h2>
+    <p class="modal-desc">Keep your poems the same on every device.</p>
+    <div id="sync-setup">
+      <div class="modal-note"><ol>
+        <li>On GitHub, create a <b>private</b> repository named <b>recitation-poems</b>.</li>
+        <li>Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>: choose &ldquo;Only select repositories&rdquo;, pick that repository, and set <b>Contents</b> to &ldquo;Read and write&rdquo;.</li>
+        <li>Paste the token here, once on each device.</li>
+      </ol></div>
+      <label class="field-label">Token</label>
+      <input class="field-input" id="s-token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      <label class="field-label">Repository</label>
+      <input class="field-input" id="s-repo" value="recitation-poems" autocapitalize="off" autocorrect="off" spellcheck="false" />
+    </div>
+    <p class="modal-note" id="sync-status"></p>
+    <p class="modal-error hidden" id="sync-error"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="btn-sync-close">Close</button>
+      <button class="btn-cancel" id="btn-sync-off">Turn off</button>
+      <button class="btn-add" id="btn-sync-go">Connect</button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<script>
+var DEFAULT_IDS = ["waste-land","road-not-taken","little-gidding-v"];
+var DEFAULT_POEMS = [
+  {id:"waste-land",title:"The Waste Land",subtitle:"I. The Burial of the Dead",author:"T.S. Eliot",lines:["April is the cruellest month, breeding","Lilacs out of the dead land, mixing","Memory and desire, stirring","Dull roots with spring rain.","Winter kept us warm, covering","Earth in forgetful snow, feeding","A little life with dried tubers.","Summer surprised us, coming over the Starnbergersee","With a shower of rain; we stopped in the colonnade,","And went on in sunlight, into the Hofgarten,","And drank coffee, and talked for an hour.","Bin gar keine Russin, stamm' aus Litauen, echt deutsch.","And when we were children, staying at the archduke's,","My cousin's, he took me out on a sled,","And I was frightened. He said, Marie,","Marie, hold on tight. And down we went.","In the mountains, there you feel free.","I read, much of the night, and go south in the winter."]},
+  {id:"road-not-taken",title:"The Road Not Taken",subtitle:"First stanza",author:"Robert Frost",lines:["Two roads diverged in a yellow wood,","And sorry I could not travel both","And be one traveler, long I stood","And looked down one as far as I could","To where it bent in the undergrowth;"]},
+  {id:"little-gidding-v",title:"Little Gidding",subtitle:"V",author:"T.S. Eliot",lines:["What we call the beginning is often the end","And to make an end is to make a beginning","The end is where we start from. And every phrase","And sentence that is right (where every word is at home,","Taking its place to support the others,","The word neither diffident nor ostentatious,","An easy commerce of the old and the new,","The common word exact without vulgarity,","The formal word precise but not pedantic,","The complete consort dancing together)","Every phrase and every sentence is an end and a beginning","Every poem an epitaph. And any action","Is a step to the block, to the fire, down the sea\u2019s throat","Or to an illegible stone: and that is where we start.","We die with the dying:","See, they depart, and we go with them.","We are born with the dead:","See, they return and bring us with them.","The moment of the rose and the moment of the yew tree","Are of equal duration. A people without history","Is not redeemed from time, for history is a pattern","Of timeless moments. So, while the light fails","On a winter\u2019s afternoon, in a secluded chapel","History is now and England.","With the drawing of this Love and the voice of this Calling"]}
+];
+
+// Added poems, plus a record of deletions so a delete on one device reaches the others.
+function customPoems(){return poems.filter(function(p){return DEFAULT_IDS.indexOf(p.id)<0;});}
+function validPoem(p){
+  return !!(p&&typeof p.id==="string"&&p.id&&typeof p.title==="string"&&p.title&&typeof p.author==="string"&&p.author&&
+    Array.isArray(p.lines)&&p.lines.length>0&&p.lines.every(function(l){return typeof l==="string";}));
+}
+function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback;}catch(e){return fallback;}}
+function savePoems(){
+  try{
+    localStorage.setItem("recitation-custom",JSON.stringify(customPoems()));
+    localStorage.setItem("recitation-deleted",JSON.stringify(deleted));
+  }catch(e){alert("This device could not save your poems. Use Export to keep a copy.");}
+}
+function loadPoems(){
+  var result=DEFAULT_POEMS.map(function(p){return JSON.parse(JSON.stringify(p));});
+  var custom=readStore("recitation-custom",[]);
+  if(Array.isArray(custom))custom.forEach(function(p){
+    if(validPoem(p)&&!result.find(function(x){return x.id===p.id;}))result.push(p);
+  });
+  return result;
+}
+
+var deleted = readStore("recitation-deleted",{});
+var poems = loadPoems();
+var activeId=poems[0].id, mode="read", currentLine=0, streak=0;
+var lineStatus={}, showHint={}, inputVal="", completed=false, advanceTimer=null;
+
+var MODES=["read","first_letters","blank_words","full_recall"];
+var MODE_LABELS={read:"&#128214; Read",first_letters:"&#128292; First Letters",blank_words:"&#10022; Missing Words",full_recall:"&#129504; Full Recall"};
+var MODE_DESC={read:"Study the full text",first_letters:"Only the first letter of each word shown",blank_words:"Fill in the blanked-out words",full_recall:"Recite each line from memory"};
+
+function activePoem(){return poems.find(function(p){return p.id===activeId;})||poems[0];}
+function cancelAdvance(){clearTimeout(advanceTimer);advanceTimer=null;}
+function resetMemo(){cancelAdvance();currentLine=0;streak=0;lineStatus={};showHint={};inputVal="";completed=false;}
+
+function getFirstLetters(text){
+  return text.split(" ").map(function(word){
+    var letters=word.replace(/[^a-zA-Z]/g,"");
+    if(!letters)return word;
+    return letters[0]+"_".repeat(Math.max(0,letters.length-1))+word.slice(letters.length);
+  }).join(" ");
+}
+
+function blankWords(text,idx){
+  return text.split(" ").map(function(word,i){return{word:word,blanked:i%3===idx%3};});
+}
+
+function normalize(str){return str.toLowerCase().replace(/[^a-z0-9\s]/g,"").replace(/\s+/g," ").trim();}
+
+function esc(str){return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+function renderSelector(){
+  document.getElementById("poem-selector").innerHTML=poems.map(function(p){
+    var isDefault=DEFAULT_IDS.indexOf(p.id)>=0;
+    var active=p.id===activeId?"active":"";
+    var del=isDefault?"":'<button class="chip-delete" data-del="'+esc(p.id)+'">&times;</button>';
+    return '<div class="poem-chip '+active+'"><button class="chip-btn" data-select="'+esc(p.id)+'"><span class="chip-title">'+esc(p.title)+'</span><span class="chip-author">'+esc(p.author)+'</span></button>'+del+'</div>';
+  }).join("");
+}
+
+function render(){
+  var poem=activePoem(), lines=poem.lines;
+
+  document.getElementById("poem-title").textContent=poem.title;
+  document.getElementById("poem-subtitle").textContent=poem.subtitle?poem.subtitle+" \u2014 "+poem.author:poem.author;
+
+  renderSelector();
+
+  document.getElementById("mode-bar").innerHTML=MODES.map(function(m){
+    return '<button class="mode-btn'+(m===mode?" active":"")+ '" data-mode="'+m+'">'+MODE_LABELS[m]+'</button>';
+  }).join("");
+  document.getElementById("mode-desc").textContent=MODE_DESC[mode];
+
+  var progress=mode==="read"?Math.round(((currentLine+1)/lines.length)*100):Math.round((currentLine/lines.length)*100);
+  document.getElementById("progress-fill").style.width=progress+"%";
+  document.getElementById("progress-label").textContent=progress+"% through passage";
+  var sl=document.getElementById("streak-label");
+  if(streak>1){sl.textContent="\u2756 "+streak+" line streak";sl.classList.remove("hidden");}
+  else sl.classList.add("hidden");
+
+  var mc=document.getElementById("main-content");
+
+  if(completed){
+    mc.innerHTML='<div class="completion"><div class="completion-glyph">\u2756</div><h2>Passage Complete</h2><p>You\'ve recited all '+lines.length+' lines of<br><em>'+esc(poem.title)+'</em>.</p><button class="btn-check" id="btn-again">Begin Again</button></div>';
+    return;
+  }
+
+  if(mode==="read"){
+    mc.innerHTML='<div class="line-display">'+lines.map(function(l,i){
+      return '<p class="poem-line'+(i===currentLine?" active-line":"")+ '" data-line="'+i+'"><span class="line-num">'+(i+1)+'</span>'+esc(l)+'</p>';
+    }).join("")+'</div>';
+    return;
+  }
+
+  var line=lines[currentLine], status=lineStatus[currentLine]||"";
+  var contextHtml=currentLine>0
+    ?'<p class="context-prev">'+esc(lines[currentLine-1])+'</p>'
+    :'<p class="context-prev context-label">\u2014 '+esc(poem.author)+(poem.subtitle?", "+esc(poem.subtitle):"")+'</p>';
+
+  var clueLine="";
+  if(mode==="first_letters"){
+    clueLine='<p class="hint-line">'+esc(getFirstLetters(line))+'</p>';
+  }else if(mode==="blank_words"){
+    var parts=blankWords(line,currentLine);
+    clueLine='<p class="blanked-line">'+parts.map(function(p){
+      return p.blanked?'<span class="blank-slot">'+"_".repeat(p.word.replace(/[^a-zA-Z]/g,"").length||3)+'&nbsp;</span>'
+                      :'<span>'+esc(p.word)+' </span>';
+    }).join("")+'</p>';
+  }else{
+    clueLine='<p class="line-prompt">Line '+(currentLine+1)+' of '+lines.length+'</p>';
+  }
+
+  var hintHtml=showHint[currentLine]?'<p class="full-reveal">'+esc(mode==="full_recall"?getFirstLetters(line):line)+'</p>':"";
+  var hintLabel=mode==="full_recall"?"First Letters":"Hint";
+
+  mc.innerHTML='<div class="line-display challenge-box">'+contextHtml+clueLine+hintHtml+
+    '<div class="input-area"><textarea id="line-input" class="line-input '+status+'" rows="2" placeholder="Type the line\u2026">'+esc(inputVal)+'</textarea>'+
+    '<div class="btn-row"><button class="btn-check" id="btn-check">Check \u21b5</button><button class="btn-hint" id="btn-hint">'+hintLabel+'</button><button class="btn-reveal" id="btn-reveal">Reveal</button></div></div>'+
+    '<div class="nav-line"><button class="nav-btn" id="btn-prev"'+(currentLine===0?" disabled":"")+'>&#8592; Prev</button>'+
+    '<span class="nav-counter">'+(currentLine+1)+' / '+lines.length+'</span>'+
+    '<button class="nav-btn" id="btn-next"'+(currentLine===lines.length-1?" disabled":"")+'>Next &#8594;</button></div></div>';
+}
+
+document.getElementById("app").addEventListener("click",function(e){
+  var t=e.target;
+  var sel=t.closest("[data-select]");if(sel){activeId=sel.dataset.select;resetMemo();render();return;}
+  var del=t.closest("[data-del]");if(del){var id=del.dataset.del;poems=poems.filter(function(p){return p.id!==id;});if(activeId===id)activeId=poems[0].id;deleted[id]=Date.now();savePoems();syncNow();resetMemo();render();return;}
+  var mb=t.closest("[data-mode]");if(mb){mode=mb.dataset.mode;resetMemo();render();return;}
+  var lp=t.closest("[data-line]");if(lp){currentLine=parseInt(lp.dataset.line);render();return;}
+  if(t.id==="btn-check"){doCheck();return;}
+  if(t.id==="btn-hint"){showHint[currentLine]=true;render();return;}
+  if(t.id==="btn-reveal"){doReveal();return;}
+  if(t.id==="btn-prev"){cancelAdvance();currentLine--;inputVal="";render();return;}
+  if(t.id==="btn-next"){cancelAdvance();currentLine++;inputVal="";render();return;}
+  if(t.id==="btn-again"){resetMemo();render();return;}
+  if(t.id==="btn-open-modal"){openModal();return;}
+  if(t.id==="btn-export"){doExport();return;}
+  if(t.id==="btn-cancel"){closeModal();return;}
+  if(t.id==="btn-add-poem"){doAddPoem();return;}
+  if(t.id==="modal-overlay"){closeModal();return;}
+  if(t.id==="btn-sync"){openSync();return;}
+  if(t.id==="btn-sync-go"){if(syncCfg)syncNow();else connectSync();return;}
+  if(t.id==="btn-sync-off"){syncCfg=null;localStorage.removeItem("recitation-sync");setSync("","");return;}
+  if(t.id==="btn-sync-close"||t.id==="sync-overlay"){document.getElementById("sync-overlay").classList.add("hidden");return;}
+});
+
+document.getElementById("app").addEventListener("input",function(e){if(e.target.id==="line-input")inputVal=e.target.value;});
+document.getElementById("app").addEventListener("keydown",function(e){if(e.target.id==="line-input"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();doCheck();}});
+
+function doCheck(){
+  var line=activePoem().lines[currentLine];
+  if(!inputVal.trim()||advanceTimer)return;
+  var correct=normalize(inputVal)===normalize(line);
+  lineStatus[currentLine]=correct?"correct":"wrong";
+  if(correct){
+    streak++;render();
+    advanceTimer=setTimeout(function(){
+      advanceTimer=null;
+      if(currentLine<activePoem().lines.length-1){currentLine++;inputVal="";render();}
+      else{completed=true;render();}
+    },600);
+  }else{streak=0;render();}
+}
+
+function doReveal(){inputVal=activePoem().lines[currentLine];lineStatus[currentLine]="revealed";render();}
+
+function openModal(){
+  ["f-title","f-subtitle","f-author","f-lines"].forEach(function(id){document.getElementById(id).value="";});
+  document.getElementById("modal-error").classList.add("hidden");
+  document.getElementById("modal-overlay").classList.remove("hidden");
+}
+function closeModal(){document.getElementById("modal-overlay").classList.add("hidden");}
+
+function doAddPoem(){
+  var title=document.getElementById("f-title").value.trim();
+  var subtitle=document.getElementById("f-subtitle").value.trim();
+  var author=document.getElementById("f-author").value.trim();
+  var lines=document.getElementById("f-lines").value.split("\n").map(function(l){return l.trim();}).filter(Boolean);
+  var err=document.getElementById("modal-error");
+  if(!title){err.textContent="Title is required.";err.classList.remove("hidden");return;}
+  if(!author){err.textContent="Author is required.";err.classList.remove("hidden");return;}
+  if(lines.length<2){err.textContent="Please paste at least 2 lines.";err.classList.remove("hidden");return;}
+  poems.push({id:"poem-"+Date.now(),title:title,subtitle:subtitle,author:author,lines:lines,updatedAt:Date.now()});
+  activeId=poems[poems.length-1].id;
+  savePoems();syncNow();resetMemo();closeModal();render();
+}
+
+function doExport(){
+  var custom=customPoems();
+  if(custom.length===0){alert("No custom poems to export yet. Add some first!");return;}
+  var json=JSON.stringify({poems:custom},null,2);
+  // Home-screen apps on iPhone handle downloads poorly, so use the share sheet there.
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare){
+    var file=new File([json],"my-poems.json",{type:"application/json"});
+    if(navigator.canShare({files:[file]})){
+      navigator.share({files:[file]}).catch(function(err){if(err.name!=="AbortError")downloadJson(json);});
+      return;
+    }
+  }
+  downloadJson(json);
+}
+function downloadJson(json){
+  var blob=new Blob([json],{type:"application/json"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download="my-poems.json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);},10000);
+}
+
+document.getElementById("import-input").addEventListener("change",function(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var data=JSON.parse(ev.target.result);
+      var imported=data.poems||[];
+      var count=0;
+      imported.forEach(function(p){
+        if(validPoem(p)){
+          if(!poems.find(function(x){return x.id===p.id;})){p.updatedAt=Date.now();poems.push(p);count++;}
+        }
+      });
+      if(count>0){savePoems();syncNow();alert("Imported "+count+" poem"+(count>1?"s":"")+".");render();}
+      else alert("No new poems found in that file.");
+    }catch(err){alert("Could not read that file.");}
+  };
+  reader.readAsText(file);
+  e.target.value="";
+});
+
+/* ---------- Pasting a whole poem ---------- */
+function cleanText(t){
+  return t.replace(/\r\n?|[\u2028\u2029\v]/g,"\n").replace(/[\u00a0\t]/g," ").replace(/[\u200b\u00ad\ufeff]/g,"");
+}
+function looksLikeName(s){
+  var w=s.split(/\s+/);
+  return w.length<=6&&/^[A-Z\u00c0-\u00de]/.test(w[0])&&!/[,;:!?]$/.test(s)&&w.every(function(x){
+    return /^[A-Z\u00c0-\u00de][\w\u00c0-\u024f.'\u2019-]*$/.test(x)||/^(de|la|le|van|von|der|den|du|di|da|del|al|el|and|of|bin|ibn)$/.test(x);
+  });
+}
+// Finds title, subtitle and author around a poem. Anything it is unsure of stays in the text.
+function parsePoem(text){
+  var rows=cleanText(text).split("\n").map(function(l){return l.trim();});
+  var out={title:"",subtitle:"",author:"",text:""}, m;
+  while(rows.length&&!rows[0])rows.shift();
+  while(rows.length&&!rows[rows.length-1])rows.pop();
+  var end=rows.findIndex(function(l,i){return i>2&&!rows[i-1]&&/^(copyright\b|\u00a9|source:|this poem is in the public domain)/i.test(l);});
+  if(end>0)rows=rows.slice(0,end);
+  while(rows.length&&!rows[rows.length-1])rows.pop();
+  var full=rows.slice(), idx=[];
+  rows.forEach(function(l,i){if(l)idx.push(i);});
+  var at=function(n){return idx[n]===undefined?"":rows[idx[n]];};
+  var isDate=function(s){return /^(b\. ?)?\d{4}\s*([\u2013\u2014-]\s*(\d{4})?)?$/.test(s);};
+  var gapAfter=function(n){return idx[n]!==undefined&&rows[idx[n]+1]==="";};
+  var cut=0;
+  for(var n=1;n<=2&&!cut;n++){
+    m=at(n).match(/^by:?\s+(.+)$/i);
+    if(m&&looksLikeName(m[1])){out.title=at(0);if(n===2)out.subtitle=at(1);out.author=m[1];cut=idx[n]+1;}
+  }
+  if(!cut&&gapAfter(0)&&(m=at(0).match(/^(.+?),? by (.+)$/i))&&looksLikeName(m[2])){out.title=m[1];out.author=m[2];cut=idx[0]+1;}
+  if(!cut&&at(1).indexOf(" ")>0&&looksLikeName(at(1))&&(gapAfter(1)||isDate(at(2)))){out.title=at(0);out.author=at(1);cut=idx[1]+1;}
+  if(!cut&&gapAfter(0)&&!/[,.;:\u2014-]$/.test(at(0))){out.title=at(0);cut=idx[0]+1;}
+  rows=rows.slice(cut);
+  while(rows.length&&(!rows[0]||(out.author&&isDate(rows[0]))))rows.shift();
+  m=(rows[rows.length-1]||"").match(/^[\u2014\u2013-]{1,2}\s*(.+)$/);
+  if(!out.author&&m&&looksLikeName(m[1])){out.author=m[1];rows.pop();}
+  while(rows.length&&!rows[rows.length-1])rows.pop();
+  if(rows.filter(Boolean).length<2)return{title:"",subtitle:"",author:"",text:full.join("\n")};
+  out.title=out.title.replace(/^["\u201c](.*)["\u201d]$/,"$1");
+  out.text=rows.join("\n");
+  return out;
+}
+function fillFromText(text){
+  var p=parsePoem(text);
+  document.getElementById("f-title").value=p.title;
+  document.getElementById("f-subtitle").value=p.subtitle;
+  document.getElementById("f-author").value=p.author;
+  document.getElementById("f-lines").value=p.text;
+}
+// Only a paste into an untouched form is parsed; later pastes behave normally.
+document.getElementById("f-lines").addEventListener("paste",function(e){
+  var untouched=["f-title","f-subtitle","f-author","f-lines"].every(function(id){return !document.getElementById(id).value.trim();});
+  var text=e.clipboardData&&e.clipboardData.getData("text/plain");
+  if(!untouched||!text||text.trim().indexOf("\n")<0)return;
+  e.preventDefault();fillFromText(text);
+});
+
+/* ---------- Word files ---------- */
+// A .docx is a zip; pull word/document.xml out of it and read its paragraphs.
+async function readDocx(buf){
+  var v=new DataView(buf), u8=new Uint8Array(buf), e=buf.byteLength-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error("not a docx");
+  var p=v.getUint32(e+16,true), count=v.getUint16(e+10,true), xml=null;
+  for(var i=0;i<count;i++){
+    var nameLen=v.getUint16(p+28,true), name=new TextDecoder().decode(u8.subarray(p+46,p+46+nameLen));
+    if(name==="word/document.xml"){
+      var method=v.getUint16(p+10,true), size=v.getUint32(p+20,true), h=v.getUint32(p+42,true);
+      var start=h+30+v.getUint16(h+26,true)+v.getUint16(h+28,true);
+      var body=new Blob([u8.subarray(start,start+size)]);
+      xml=method===0?await body.text():await new Response(body.stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+      break;
+    }
+    p+=46+nameLen+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+  if(!xml)throw new Error("not a docx");
+  var out=[];
+  function walk(node,para){
+    for(var c=node.firstElementChild;c;c=c.nextElementSibling){
+      var t=c.localName;
+      if(t==="Fallback"||t==="pPr"||t==="rPr")continue;
+      if(t==="p"){
+        var q={s:""};walk(c,q);out.push(q.s);
+        var style=c.getElementsByTagName("w:pStyle")[0];
+        // Headings and stanza-per-paragraph text need the gap that Word shows visually.
+        if(q.s.indexOf("\n")>=0||(style&&/^(title|subtitle|heading)/i.test(style.getAttribute("w:val"))))out.push("");
+      }else if(para&&t==="t")para.s+=c.textContent;
+      else if(para&&(t==="br"||t==="cr"))para.s+="\n";
+      else if(para&&t==="tab")para.s+=" ";
+      else if(para&&t==="noBreakHyphen")para.s+="-";
+      else walk(c,para);
+    }
+  }
+  walk(new DOMParser().parseFromString(xml,"application/xml").documentElement,null);
+  return out.join("\n");
+}
+document.getElementById("docx-input").addEventListener("change",async function(e){
+  var file=e.target.files[0], err=document.getElementById("modal-error");
+  if(!file)return;
+  err.classList.add("hidden");
+  try{
+    var text=await readDocx(await file.arrayBuffer());
+    if(!text.trim())throw new Error("empty");
+    fillFromText(text);
+  }catch(x){
+    err.textContent="Could not read that file. It needs to be a .docx Word document containing text.";
+    err.classList.remove("hidden");
+  }
+  e.target.value="";
+});
+
+/* ---------- Sync: one JSON file in a private GitHub repository ---------- */
+var syncCfg=readStore("recitation-sync",null), syncing=false, syncAgain=false;
+
+function setSync(status,error){
+  document.getElementById("btn-sync").innerHTML="&#8645; Sync"+(syncCfg?(error?" !":" &#10003;"):"");
+  document.getElementById("sync-status").textContent=status;
+  var el=document.getElementById("sync-error");
+  el.textContent=error;el.classList.toggle("hidden",!error);
+  document.getElementById("sync-setup").classList.toggle("hidden",!!syncCfg);
+  document.getElementById("btn-sync-off").classList.toggle("hidden",!syncCfg);
+  document.getElementById("btn-sync-go").textContent=syncCfg?"Sync now":"Connect";
+}
+function openSync(){document.getElementById("sync-overlay").classList.remove("hidden");}
+
+function gh(token,path,opts){
+  return fetch("https://api.github.com"+path,Object.assign({cache:"no-store",headers:{
+    Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}},opts));
+}
+function repoPath(repo){return "/repos/"+repo.split("/").map(encodeURIComponent).join("/");}
+function syncProblem(status){
+  if(status===401)return"GitHub did not accept the token. It may have expired. Turn sync off and connect with a new one.";
+  if(status===403||status===404)return"The token cannot read and write that repository. Check its name and the token\u2019s Contents permission.";
+  return"GitHub returned an error ("+status+"). Your poems are safe on this device.";
+}
+async function connectSync(){
+  var token=document.getElementById("s-token").value.trim(), repo=document.getElementById("s-repo").value.trim();
+  if(!token||!repo){setSync("","Enter the token and the repository name.");return;}
+  setSync("Connecting\u2026","");
+  try{
+    if(repo.indexOf("/")<0){
+      var me=await gh(token,"/user");
+      if(!me.ok){setSync("",syncProblem(me.status));return;}
+      repo=(await me.json()).login+"/"+repo;
+    }
+    var r=await gh(token,repoPath(repo));
+    if(!r.ok){setSync("",syncProblem(r.status));return;}
+    if(!(await r.json()).private){setSync("","That repository is public, so anyone could read your poems. Make it private, then connect.");return;}
+    syncCfg={token:token,repo:repo};
+    localStorage.setItem("recitation-sync",JSON.stringify(syncCfg));
+    document.getElementById("s-token").value="";
+    await syncNow();
+  }catch(e){setSync("","Could not reach GitHub. Check your connection.");}
+}
+
+function toBase64(s){var b="";new TextEncoder().encode(s).forEach(function(c){b+=String.fromCharCode(c);});return btoa(b);}
+function fromBase64(s){return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),function(c){return c.charCodeAt(0);}));}
+function serialize(list,del){
+  var byId=function(a,b){return a.id<b.id?-1:a.id>b.id?1:0;}, d={};
+  Object.keys(del).sort().forEach(function(k){d[k]=del[k];});
+  return JSON.stringify({poems:list.slice().sort(byId),deleted:d},null,2);
+}
+// For each poem the latest add or delete wins.
+function mergeRemote(data){
+  var before=serialize(customPoems(),deleted);
+  Object.keys(data.deleted||{}).forEach(function(id){deleted[id]=Math.max(deleted[id]||0,Number(data.deleted[id])||0);});
+  (data.poems||[]).forEach(function(p){
+    if(!validPoem(p)||DEFAULT_IDS.indexOf(p.id)>=0)return;
+    var i=poems.findIndex(function(x){return x.id===p.id;});
+    if(i<0)poems.push(p);
+    else if((p.updatedAt||0)>(poems[i].updatedAt||0))poems[i]=p;
+  });
+  poems=poems.filter(function(p){return !deleted[p.id]||(p.updatedAt||0)>deleted[p.id];});
+  if(serialize(customPoems(),deleted)===before)return;
+  savePoems();
+  if(!poems.find(function(p){return p.id===activeId;})){activeId=poems[0].id;resetMemo();render();}
+  else renderSelector(); // leaves a line being typed alone
+}
+async function syncNow(){
+  if(!syncCfg)return;
+  if(syncing){syncAgain=true;return;}
+  syncing=true;
+  var cfg=syncCfg, path=repoPath(cfg.repo)+"/contents/poems.json", status="", error="";
+  setSync("Syncing\u2026","");
+  try{
+    for(var attempt=0;;attempt++){
+      var r=await gh(cfg.token,path), sha=undefined, data={poems:[],deleted:{}};
+      if(r.ok){var f=await r.json();sha=f.sha;data=JSON.parse(fromBase64(f.content));}
+      else if(r.status!==404){error=syncProblem(r.status);break;}
+      if(syncCfg!==cfg)break;
+      mergeRemote(data);
+      var body=serialize(customPoems(),deleted);
+      if(body!==serialize(data.poems||[],data.deleted||{})){
+        var w=await gh(cfg.token,path,{method:"PUT",body:JSON.stringify({message:"Update poems",content:toBase64(body),sha:sha})});
+        if((w.status===409||w.status===422)&&attempt<4)continue; // another device wrote first
+        if(!w.ok){error=syncProblem(w.status);break;}
+      }
+      status="Last synced "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".";
+      break;
+    }
+  }catch(e){
+    error=e instanceof SyntaxError?"The synced file could not be read, so nothing was changed.":"Could not reach GitHub. Your poems are safe on this device and will sync later.";
+  }
+  syncing=false;
+  if(syncCfg===cfg)setSync(status,error);
+  if(syncAgain){syncAgain=false;return syncNow();}
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)syncNow();});
+window.addEventListener("online",syncNow);
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+
+render();
+setSync("","");
+syncNow();
+</script>
+</body>
+</html>
